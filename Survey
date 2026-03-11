@@ -1,0 +1,306 @@
+import { useState } from "react";
+
+const survey = {
+  title: "Karma Infotainment — Experience Preview",
+  subtitle: "You've been selected for an exclusive preview of our next-generation feature packages. Your feedback will directly shape what Karma brings to market.",
+  sections: [
+    {
+      id: "about",
+      label: "About You",
+      questions: [
+        { id: "q_role", type: "single", text: "What best describes you?", options: ["Current Karma Owner", "Luxury Vehicle Owner", "EV Owner", "Automotive Enthusiast", "Other"] },
+        { id: "q_familiarity", type: "single", text: "How familiar are you with in-vehicle technology and OTA upgrades?", options: ["Very familiar", "Somewhat familiar", "Slightly familiar", "Not familiar at all"] },
+      ]
+    },
+    {
+      id: "baseline",
+      label: "The Karma Standard",
+      intro: "Every Karma vehicle will include these features as standard. Rate how valuable each feels to you.",
+      questions: [
+        { id: "q_b1", type: "rating", text: "Personalized greeting screen (name, weather, date/time on startup)" },
+        { id: "q_b2", type: "rating", text: "Intelligent climate control that learns your preferences" },
+        { id: "q_b3", type: "rating", text: "Predictive seating & steering wheel adjustment via key-fob detection" },
+        { id: "q_b4", type: "rating", text: "Time-aware ambient cabin lighting" },
+        { id: "q_b5", type: "rating", text: "Saved radio stations & streaming platforms on startup" },
+        { id: "q_b_open", type: "text", text: "Any features you'd add to the baseline experience?" },
+      ]
+    },
+    {
+      id: "zenith",
+      label: "Package 1 — The Zenith",
+      tagline: "Atmosphere & Audio Suite",
+      intro: "The Zenith package transforms your cabin into an intelligent sensory environment.",
+      features: [
+        "Biometric & Environmental Mood Architecture — sensors dynamically adjust humidity, temperature, and lighting based on your stress levels and outside conditions",
+        "Cinematic \"Dark Luxury\" UI — generative visuals with shifting metallic textures that react to your driving mode",
+        "AI Acoustic Bubble — active noise cancellation + spatial audio creating a private sound zone for confidential calls",
+        "Adaptive EQ — AI auto-tunes audio mix based on content type (music genre, podcast, news)",
+      ],
+      questions: [
+        { id: "q_z1", type: "single", text: "How compelling is the Zenith package overall?", options: ["Extremely compelling", "Very compelling", "Somewhat compelling", "Not compelling"] },
+        { id: "q_z2", type: "multi", text: "Which Zenith features excite you most? (Select all that apply)", options: ["Biometric Mood Architecture", "Dark Luxury UI", "AI Acoustic Bubble", "Adaptive EQ"] },
+        { id: "q_z3", type: "single", text: "Would you pay a premium for the Zenith package?", options: ["Definitely yes", "Probably yes", "Probably not", "Definitely not"] },
+        { id: "q_z_open", type: "text", text: "What would make the Zenith package a must-have for you?" },
+      ]
+    },
+    {
+      id: "nexus",
+      label: "Package 2 — The Karma Nexus",
+      tagline: "Lifestyle & Routing Agent",
+      intro: "The Nexus turns your car into a proactive lifestyle concierge.",
+      features: [
+        "Routine-Based Navigation — learns your weekly patterns and auto-queues routes with early departure alerts",
+        "VIP Event-Aware Routing — alerts you to exclusive nearby events matched to your tastes (gallery openings, Michelin pop-ups, concerts)",
+        "Calendar & Meeting Intelligence — reads your calendar, suggests departure times, and connects you to Zoom/Teams if running late",
+        "Luxury EV Charging Strategy — routes you to chargers at premium partner locations (Four Seasons, fine dining)",
+        "Frictionless Pacing — choose The Executive Route (smoothest pavement) or The Scenic Route",
+      ],
+      questions: [
+        { id: "q_n1", type: "single", text: "How compelling is the Nexus package overall?", options: ["Extremely compelling", "Very compelling", "Somewhat compelling", "Not compelling"] },
+        { id: "q_n2", type: "multi", text: "Which Nexus features would you use most? (Select all that apply)", options: ["Routine-Based Navigation", "VIP Event-Aware Routing", "Calendar & Meeting Intelligence", "Luxury EV Charging Strategy", "Frictionless Pacing"] },
+        { id: "q_n3", type: "single", text: "How do you feel about the car accessing your location and calendar data?", options: ["No concern at all", "Slight concern but acceptable", "Moderate concern", "Major concern — dealbreaker"] },
+        { id: "q_n4", type: "single", text: "Would you pay a premium for the Nexus package?", options: ["Definitely yes", "Probably yes", "Probably not", "Definitely not"] },
+        { id: "q_n_open", type: "text", text: "What would make the Nexus package indispensable in your daily life?" },
+      ]
+    },
+    {
+      id: "halo",
+      label: "Package 3 — The Karma Halo",
+      tagline: "Predictive Care System",
+      intro: "The Halo makes breakdowns and service anxiety a thing of the past.",
+      features: [
+        "Predictive Digital Twin Diagnostics — AI monitors micro-patterns across all sensors to predict component wear weeks before failure",
+        "Invisible White-Glove Servicing — Karma auto-coordinates a valet pickup and loaner drop-off when maintenance is predicted",
+        "OTA Persona Shifts — periodic downloadable performance tunes (e.g. tighter suspension for canyon drives) to keep the experience fresh",
+      ],
+      questions: [
+        { id: "q_h1", type: "single", text: "How compelling is the Halo package overall?", options: ["Extremely compelling", "Very compelling", "Somewhat compelling", "Not compelling"] },
+        { id: "q_h2", type: "multi", text: "Which Halo features matter most to you? (Select all that apply)", options: ["Predictive Digital Twin Diagnostics", "White-Glove Valet Servicing", "OTA Persona Shifts"] },
+        { id: "q_h3", type: "single", text: "Would you pay a premium for the Halo package?", options: ["Definitely yes", "Probably yes", "Probably not", "Definitely not"] },
+        { id: "q_h_open", type: "text", text: "What would make the Halo package feel truly worth it?" },
+      ]
+    },
+    {
+      id: "pricing",
+      label: "Pricing & Priorities",
+      questions: [
+        { id: "q_p1", type: "single", text: "How would you prefer these packages to be offered?", options: ["One-time purchase per package", "Monthly subscription per package", "Annual subscription (discounted)", "All-inclusive bundle at purchase"] },
+        { id: "q_p2", type: "rank", text: "Rank the three packages by value to your life (drag to reorder)", options: ["Zenith — Atmosphere & Audio", "Nexus — Lifestyle & Routing", "Halo — Predictive Care"] },
+        { id: "q_p3", type: "single", text: "Which package would you purchase first?", options: ["Zenith", "Nexus", "Halo", "All three", "None at this time"] },
+        { id: "q_p_open", type: "text", text: "Any final thoughts, feature requests, or concerns?" },
+      ]
+    }
+  ]
+};
+
+export default function KarmaSurvey() {
+  const [answers, setAnswers] = useState({});
+  const [currentSection, setCurrentSection] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+
+  const section = survey.sections[currentSection];
+  const isLast = currentSection === survey.sections.length - 1;
+
+  const setAnswer = (qid, value) => setAnswers(a => ({ ...a, [qid]: value }));
+
+  const toggleMulti = (qid, opt) => {
+    const curr = answers[qid] || [];
+    setAnswers(a => ({ ...a, [qid]: curr.includes(opt) ? curr.filter(x => x !== opt) : [...curr, opt] }));
+  };
+
+  const handleDragStart = (e, idx) => { e.dataTransfer.setData("text/plain", String(idx)); };
+  const handleDrop = (e, toIdx, qid) => {
+    e.preventDefault();
+    const fromIdx = parseInt(e.dataTransfer.getData("text/plain"));
+    const base = answers[qid] || survey.sections.find(s => s.id === "pricing").questions.find(q => q.id === qid).options;
+    const arr = [...base];
+    const [moved] = arr.splice(fromIdx, 1);
+    arr.splice(toIdx, 0, moved);
+    setAnswer(qid, arr);
+  };
+
+  if (submitted) {
+    return (
+      <div style={{ minHeight: "100vh", background: "#080808", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif" }}>
+        <div style={{ textAlign: "center", color: "#fff", maxWidth: 480, padding: "0 24px" }}>
+          <div style={{ width: 72, height: 72, border: "1px solid #c0392b", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 32px", fontSize: 30, color: "#c0392b" }}>✓</div>
+          <h1 style={{ fontSize: 26, fontWeight: 400, letterSpacing: 3, marginBottom: 16, color: "#eee" }}>Thank you.</h1>
+          <p style={{ color: "#666", fontSize: 14, lineHeight: 1.9 }}>Your feedback has been received. As a selected preview participant, your insights will directly inform the final Karma Infotainment packages.</p>
+          <div style={{ width: 40, height: 1, background: "#c0392b", margin: "28px auto 0" }} />
+          <p style={{ color: "#c0392b", fontSize: 11, marginTop: 20, letterSpacing: 3 }}>KARMA AUTOMOTIVE</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#080808", color: "#e0e0e0", fontFamily: "Georgia, serif" }}>
+      {/* Top bar */}
+      <div style={{ borderBottom: "1px solid #161616", padding: "18px 32px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, background: "#080808", zIndex: 10 }}>
+        <span style={{ color: "#c0392b", fontSize: 10, letterSpacing: 4, fontFamily: "sans-serif", fontWeight: 700 }}>KARMA AUTOMOTIVE</span>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          {survey.sections.map((_, i) => (
+            <div key={i} style={{ width: i === currentSection ? 28 : 7, height: 2, background: i < currentSection ? "#7a1a1a" : i === currentSection ? "#c0392b" : "#222", borderRadius: 2, transition: "all 0.4s ease" }} />
+          ))}
+        </div>
+        <span style={{ color: "#444", fontSize: 11, fontFamily: "sans-serif", letterSpacing: 1 }}>{currentSection + 1} / {survey.sections.length}</span>
+      </div>
+
+      <div style={{ maxWidth: 660, margin: "0 auto", padding: "52px 24px 120px" }}>
+
+        {/* Intro on first section */}
+        {currentSection === 0 && (
+          <div style={{ marginBottom: 56 }}>
+            <p style={{ color: "#c0392b", fontSize: 10, letterSpacing: 4, fontFamily: "sans-serif", marginBottom: 20 }}>EXCLUSIVE PREVIEW</p>
+            <h1 style={{ fontSize: 30, fontWeight: 400, letterSpacing: 1, lineHeight: 1.4, marginBottom: 16, color: "#f0f0f0" }}>{survey.title}</h1>
+            <p style={{ color: "#777", fontSize: 14, lineHeight: 1.9 }}>{survey.subtitle}</p>
+            <div style={{ width: 36, height: 1, background: "#c0392b", marginTop: 28 }} />
+          </div>
+        )}
+
+        {/* Section label */}
+        <div style={{ marginBottom: 36 }}>
+          <p style={{ color: "#c0392b", fontSize: 10, letterSpacing: 4, fontFamily: "sans-serif", marginBottom: 6 }}>{section.label.toUpperCase()}</p>
+          {section.tagline && <p style={{ color: "#555", fontSize: 12, letterSpacing: 2, fontFamily: "sans-serif", marginBottom: 10 }}>{section.tagline.toUpperCase()}</p>}
+          {section.intro && <p style={{ color: "#999", fontSize: 14, lineHeight: 1.9 }}>{section.intro}</p>}
+        </div>
+
+        {/* Feature list */}
+        {section.features && (
+          <div style={{ background: "#0f0f0f", border: "1px solid #1a1a1a", borderLeft: "2px solid #c0392b", borderRadius: 6, padding: "22px 26px", marginBottom: 44 }}>
+            <p style={{ color: "#555", fontSize: 10, letterSpacing: 3, fontFamily: "sans-serif", marginBottom: 18 }}>PACKAGE INCLUDES</p>
+            {section.features.map((f, i) => (
+              <div key={i} style={{ display: "flex", gap: 14, marginBottom: 16, alignItems: "flex-start" }}>
+                <div style={{ width: 4, height: 4, background: "#c0392b", borderRadius: "50%", marginTop: 8, flexShrink: 0 }} />
+                <p style={{ color: "#bbb", fontSize: 13, lineHeight: 1.8, margin: 0 }}>{f}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Questions */}
+        {section.questions.map((q) => (
+          <div key={q.id} style={{ marginBottom: 48 }}>
+            <p style={{ fontSize: 15, color: "#ddd", marginBottom: 20, lineHeight: 1.7, borderLeft: "1px solid #222", paddingLeft: 16 }}>{q.text}</p>
+
+            {q.type === "single" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {q.options.map(opt => {
+                  const sel = answers[q.id] === opt;
+                  return (
+                    <button key={opt} onClick={() => setAnswer(q.id, opt)} style={{
+                      textAlign: "left", padding: "13px 18px", background: sel ? "#130808" : "#0d0d0d",
+                      border: `1px solid ${sel ? "#c0392b" : "#1e1e1e"}`, borderRadius: 5,
+                      color: sel ? "#eee" : "#777", cursor: "pointer", fontSize: 13,
+                      transition: "all 0.2s", fontFamily: "Georgia, serif",
+                      display: "flex", alignItems: "center", gap: 14
+                    }}>
+                      <div style={{ width: 12, height: 12, borderRadius: "50%", border: `1px solid ${sel ? "#c0392b" : "#333"}`, background: sel ? "#c0392b" : "transparent", flexShrink: 0, transition: "all 0.2s" }} />
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {q.type === "multi" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {q.options.map(opt => {
+                  const sel = (answers[q.id] || []).includes(opt);
+                  return (
+                    <button key={opt} onClick={() => toggleMulti(q.id, opt)} style={{
+                      textAlign: "left", padding: "13px 18px", background: sel ? "#130808" : "#0d0d0d",
+                      border: `1px solid ${sel ? "#c0392b" : "#1e1e1e"}`, borderRadius: 5,
+                      color: sel ? "#eee" : "#777", cursor: "pointer", fontSize: 13,
+                      transition: "all 0.2s", fontFamily: "Georgia, serif",
+                      display: "flex", alignItems: "center", gap: 14
+                    }}>
+                      <div style={{ width: 12, height: 12, borderRadius: 2, border: `1px solid ${sel ? "#c0392b" : "#333"}`, background: sel ? "#c0392b" : "transparent", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}>
+                        {sel && <span style={{ color: "#fff", fontSize: 9, lineHeight: 1 }}>✓</span>}
+                      </div>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {q.type === "rating" && (
+              <div>
+                <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                  {[1,2,3,4,5].map(n => {
+                    const sel = (answers[q.id] || 0) >= n;
+                    return (
+                      <button key={n} onClick={() => setAnswer(q.id, n)} style={{
+                        width: 46, height: 46, background: sel ? "#c0392b" : "#0d0d0d",
+                        border: `1px solid ${sel ? "#c0392b" : "#1e1e1e"}`, borderRadius: 4,
+                        color: sel ? "#fff" : "#444", cursor: "pointer", fontSize: 15,
+                        transition: "all 0.2s", fontFamily: "Georgia, serif", fontWeight: sel ? 600 : 400
+                      }}>{n}</button>
+                    );
+                  })}
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", maxWidth: 270 }}>
+                  <span style={{ color: "#444", fontSize: 10, fontFamily: "sans-serif", letterSpacing: 1 }}>NOT VALUABLE</span>
+                  <span style={{ color: "#444", fontSize: 10, fontFamily: "sans-serif", letterSpacing: 1 }}>ESSENTIAL</span>
+                </div>
+              </div>
+            )}
+
+            {q.type === "rank" && (() => {
+              const items = answers[q.id] || q.options;
+              return (
+                <div>
+                  <p style={{ color: "#444", fontSize: 10, fontFamily: "sans-serif", letterSpacing: 2, marginBottom: 12 }}>DRAG TO REORDER — TOP = HIGHEST VALUE</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {items.map((opt, i) => (
+                      <div key={opt} draggable
+                        onDragStart={e => handleDragStart(e, i)}
+                        onDragOver={e => e.preventDefault()}
+                        onDrop={e => handleDrop(e, i, q.id)}
+                        style={{ padding: "14px 18px", background: "#0d0d0d", border: "1px solid #1e1e1e", borderRadius: 5,
+                          cursor: "grab", display: "flex", alignItems: "center", gap: 16, color: "#bbb", fontSize: 13,
+                          userSelect: "none" }}>
+                        <span style={{ color: "#c0392b", fontFamily: "sans-serif", fontSize: 11, minWidth: 22, letterSpacing: 1 }}>#{i+1}</span>
+                        <span style={{ color: "#333", fontSize: 14 }}>⠿</span>
+                        {opt}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {q.type === "text" && (
+              <textarea
+                value={answers[q.id] || ""}
+                onChange={e => setAnswer(q.id, e.target.value)}
+                placeholder="Share your thoughts..."
+                rows={4}
+                style={{
+                  width: "100%", background: "#0d0d0d", border: "1px solid #1e1e1e",
+                  borderRadius: 5, color: "#ddd", padding: "14px 18px", fontSize: 13,
+                  fontFamily: "Georgia, serif", resize: "vertical", outline: "none",
+                  lineHeight: 1.8, boxSizing: "border-box", transition: "border 0.2s"
+                }}
+              />
+            )}
+          </div>
+        ))}
+
+        {/* Navigation */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 16, borderTop: "1px solid #161616" }}>
+          {currentSection > 0
+            ? <button onClick={() => setCurrentSection(s => s - 1)} style={{ background: "transparent", border: "1px solid #222", borderRadius: 5, color: "#666", padding: "12px 26px", cursor: "pointer", fontSize: 11, fontFamily: "sans-serif", letterSpacing: 2 }}>← BACK</button>
+            : <div />
+          }
+          <button
+            onClick={() => isLast ? setSubmitted(true) : setCurrentSection(s => s + 1)}
+            style={{ background: "#c0392b", border: "none", borderRadius: 5, color: "#fff", padding: "13px 34px", cursor: "pointer", fontSize: 11, fontFamily: "sans-serif", letterSpacing: 2, fontWeight: 700 }}>
+            {isLast ? "SUBMIT →" : "CONTINUE →"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
